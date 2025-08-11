@@ -1,0 +1,91 @@
+openapi: 3.0.3
+info:
+  title: Dota2HeroesAPI
+  version: "0.1.0"
+
+paths:
+  /:
+    get:
+      summary: Health
+      responses:
+        '200': { description: ok }
+
+  /api/heroes:
+    get:
+      summary: List heroes
+      parameters:
+        - in: query
+          name: role
+          schema:
+            type: array
+            items: { type: string }
+          style: form
+          explode: true
+          description: filter by one or more roles
+        - in: query
+          name: attr
+          schema:
+            type: string
+            enum: [str, agi, int, uni]
+          description: primary attribute
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: search by name/localizedName
+        - in: query
+          name: limit
+          schema: { type: integer, default: 30, minimum: 1, maximum: 100 }
+        - in: query
+          name: offset
+          schema: { type: integer, default: 0, minimum: 0 }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeroListResponse'
+
+  /api/heroes/meta/roles:
+    get:
+      summary: List available roles
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleListResponse'
+
+components:
+  schemas:
+    Hero:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        localizedName: { type: string }
+        primaryAttr: { type: string, enum: [str, agi, int, uni] }
+        attackType: { type: string, enum: [Melee, Ranged] }
+        roles:
+          type: array
+          items: { type: string }
+        legs: { type: integer }
+        img: { type: string, nullable: true }
+        icon: { type: string, nullable: true }
+        createdAt: { type: string }
+    HeroListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Hero' }
+        limit: { type: integer }
+        offset: { type: integer }
+    RoleListResponse:
+      type: object
+      properties:
+        roles:
+          type: array
+          items: { type: string }

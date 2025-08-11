@@ -1,0 +1,13 @@
+ktor:
+  deployment:
+    port: 8080
+  application:
+    modules:
+      - com.dota2.ApplicationKt.module
+
+db:
+  url: ${DB_URL:https://override}
+  driver: ${DB_DRIVER:org.postgresql.Driver}
+  user: ${DB_USER:dota2}
+  password: ${DB_PASSWORD:dota2}
+  maximumPoolSize: ${DB_POOL:10}
