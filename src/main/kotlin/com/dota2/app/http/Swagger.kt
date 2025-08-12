@@ -1,4 +1,4 @@
-package com.dota2.utils
+package com.dota2.app.http
 
 import io.ktor.server.application.Application
 import io.ktor.server.plugins.swagger.swaggerUI

@@ -1,11 +1,14 @@
-package com.dota2.hero
+package com.dota2.heroes.infra
 
+import com.dota2.heroes.domain.HeroMode
+import com.dota2.heroes.domain.HeroRepository
 import org.jetbrains.exposed.sql.Op
 import org.jetbrains.exposed.sql.ResultRow
 import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.count
 import org.jetbrains.exposed.sql.insert
+import org.jetbrains.exposed.sql.lowerCase
 import org.jetbrains.exposed.sql.or
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.transaction
@@ -43,7 +46,9 @@ class HeroRepositoryImpl : HeroRepository {
             op
         }
 
-        getHeroes(filters, query)
+        val heroList = getHeroes(filters, query)
+
+        heroList
     }
 
     override fun count(query: HeroQuery): Long = transaction {
@@ -60,17 +65,33 @@ class HeroRepositoryImpl : HeroRepository {
             }
             op
         }
-        getMaxHero(filters)
+        val count = getMaxHero(filters)
+
+        count
+    }
+
+    override fun getByName(name: String): ResultRow? = transaction {
+        val hero = Heroes
+            .selectAll()
+            .where {
+                val nameLower = name.lowercase()
+                Heroes.localizedName.lowerCase() like "%${nameLower}%"
+            }
+            .firstOrNull()
+
+        hero
     }
 
     override fun byId(id: String): ResultRow? = transaction {
 
         val uuid = UUID.fromString(id)
-        Heroes
+        val hero = Heroes
             .selectAll()
             .where { Heroes.id eq uuid }
             .limit(1)
             .firstOrNull()
+
+        hero
     }
 
     override fun saveInitialHeroes(heroes: List<HeroMode>) {
@@ -95,7 +116,13 @@ class HeroRepositoryImpl : HeroRepository {
         val heroesFiltered = Heroes.selectAll()
             .where { filters }
             .orderBy(Heroes.localizedName to SortOrder.ASC)
-            .limit(query.limit, query.offset.toLong())
+            .let { myQuery ->
+                if (query.limit != null) {
+                    myQuery.limit(query.limit, query.offset.toLong())
+                } else {
+                    myQuery
+                }
+            }
             .toList()
 
         return heroesFiltered

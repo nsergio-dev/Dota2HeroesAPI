@@ -1,18 +1,17 @@
-package com.dota2.plugins
+package com.dota2.app.http
 
-import com.dota2.hero.HeroRepository
+import com.dota2.heroes.api.HeroRoutes
 import io.ktor.server.application.Application
 import io.ktor.server.response.respond
 import io.ktor.server.routing.get
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
-import com.dota2.hero.HeroRoutes
 import org.koin.ktor.ext.inject
 
 // Register HTTP routes
 fun Application.configureRouting() {
 
-    val repository: HeroRepository by inject()
+    val heroRoutes: HeroRoutes by inject()
 
     routing {
         get("/") {
@@ -24,7 +23,7 @@ fun Application.configureRouting() {
             )
         }
         route("/api") {
-            HeroRoutes(repository).install(this)
+            heroRoutes.install(this)
         }
     }
 }

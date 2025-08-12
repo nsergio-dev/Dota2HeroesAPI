@@ -1,6 +1,6 @@
 package com.dota2.utils
 
-import com.dota2.hero.HeroMode
+import com.dota2.heroes.domain.HeroMode
 
 val heroRoles = listOf(
     "Carry",

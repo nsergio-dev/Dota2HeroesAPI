@@ -1,8 +1,8 @@
-package com.dota2.plugins
+package com.dota2.app.startup
 
-import com.dota2.env.Env
-import com.dota2.hero.HeroRepository
-import com.dota2.hero.Heroes
+import com.dota2.app.config.Env
+import com.dota2.heroes.domain.HeroRepository
+import com.dota2.heroes.infra.Heroes
 import com.dota2.utils.heroesList
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource

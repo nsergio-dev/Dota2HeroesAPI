@@ -1,4 +1,4 @@
-package com.dota2.env
+package com.dota2.app.config
 
 import com.typesafe.config.ConfigFactory
 import io.ktor.server.config.HoconApplicationConfig

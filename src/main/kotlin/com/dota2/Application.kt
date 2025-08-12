@@ -1,9 +1,10 @@
 package com.dota2
 
-import com.dota2.di.appModule
-import com.dota2.plugins.configureDatabase
-import com.dota2.plugins.configureRouting
-import com.dota2.utils.configureSwagger
+import com.dota2.app.di.appModule
+import com.dota2.app.http.configureRouting
+import com.dota2.app.http.configureSwagger
+import com.dota2.app.startup.configureDatabase
+import com.dota2.heroes.api.mapers.onFail
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import io.ktor.http.HttpStatusCode
@@ -42,10 +43,9 @@ fun Application.module() {
         }
     }
     install(StatusPages) {
-        // Simple global error handler
         exception<Throwable> { call, cause ->
-            call.respond(HttpStatusCode.InternalServerError, mapOf("error" to (cause.message ?: "Internal error")))
-            throw cause
+            // Log real del error aquí si quieres
+            call.onFail(message = cause.message ?: "Internal error")
         }
     }
     install(Koin) {
